@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+npm-debug.log*
+
+# Managed application state — created at runtime on the host, not part of source control
+apps/*
+!apps/.gitkeep
+data/*.json
+!data/.gitkeep

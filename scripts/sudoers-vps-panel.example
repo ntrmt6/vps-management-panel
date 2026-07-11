@@ -1,0 +1,13 @@
+# Install with visudo so syntax is checked before it's live:
+#
+#   sudo visudo -cf scripts/sudoers-vps-panel.example   # validate first
+#   sudo cp scripts/sudoers-vps-panel.example /etc/sudoers.d/vps-panel
+#   sudo chmod 440 /etc/sudoers.d/vps-panel
+#
+# Grants the "panel" service user permission to reload Nginx — and nothing
+# else — without a password. Confirm the absolute path with `which systemctl`
+# on your system (Ubuntu: /usr/bin/systemctl) before installing; sudo does an
+# exact string match against this path, so a mismatch will make the panel's
+# reload step fail closed (not silently succeed as root).
+
+panel ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx

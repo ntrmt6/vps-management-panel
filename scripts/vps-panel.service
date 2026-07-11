@@ -1,0 +1,37 @@
+# Install to /etc/systemd/system/vps-panel.service
+#
+#   sudo cp scripts/vps-panel.service /etc/systemd/system/vps-panel.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now vps-panel
+#
+# Assumes the app is deployed to /opt/vps-panel and run as a dedicated
+# "panel" system user that is a member of the "docker" group (so it can talk
+# to /var/run/docker.sock) and has the sudo rule from
+# scripts/sudoers-vps-panel.example installed.
+
+[Unit]
+Description=VPS Management Panel
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=panel
+Group=panel
+WorkingDirectory=/opt/vps-panel
+EnvironmentFile=/opt/vps-panel/.env
+ExecStart=/usr/bin/node /opt/vps-panel/dist/index.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=false
+# NoNewPrivileges must stay false because this service invokes `sudo` for
+# `systemctl reload nginx`. If you move the Nginx reload to a separate
+# privileged helper instead, re-enable NoNewPrivileges=true here.
+ProtectSystem=full
+ReadWritePaths=/opt/vps-panel/data /opt/vps-panel/apps /etc/nginx/sites-available /etc/nginx/sites-enabled
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
